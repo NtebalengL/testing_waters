@@ -1,0 +1,51 @@
+## Project Structure
+
+```
+traffic-appointment-system/
+│
+├── client/                    # React Frontend
+│   ├── public/
+│   │   └── index.html
+│   ├── src/
+│   │   ├── components/
+│   │   │   ├── Navbar.jsx
+│   │   │   ├── Footer.jsx
+│   │   │   ├── LanguageSelector.jsx
+│   │   │   └── AppointmentForm.jsx
+│   │   ├── pages/
+│   │   │   ├── Home.jsx
+│   │   │   ├── About.jsx
+│   │   │   ├── Appointment.jsx
+│   │   │   ├── Contact.jsx
+│   │   │   └── FAQ.jsx
+│   │   ├── context/
+│   │   │   └── LanguageContext.jsx
+│   │   ├── translations/
+│   │   │   └── translations.js
+│   │   ├── App.jsx
+│   │   ├── index.css
+│   │   └── main.jsx
+│   ├── package.json
+│   └── vite.config.js
+│
+├── server/                    # Node.js + Express Backend
+│   ├── config/
+│   │   └── db.js
+│   ├── models/
+│   │   ├── Appointment.js
+│   │   └── User.js
+│   ├── routes/
+│   │   ├── appointments.js
+│   │   └── contact.js
+│   ├── controllers/
+│   │   ├── appointmentController.js
+│   │   └── contactController.js
+│   ├── middleware/
+│   │   ├── auth.js
+│   │   └── validation.js
+│   ├── uploads/              # For document uploads
+│   ├── .env
+│   ├── server.js
+│   └── package.json
+│
+└── README.md

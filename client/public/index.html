@@ -1,0 +1,411 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Traffic Department - Appointment Booking</title>
+  <script crossorigin src="https://unpkg.com/react@18/umd/react.production.min.js"></script>
+  <script crossorigin src="https://unpkg.com/react-dom@18/umd/react-dom.production.min.js"></script>
+  <script src="https://unpkg.com/@babel/standalone/babel.min.js"></script>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <style>
+    body { font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Oxygen, Ubuntu, Cantarell, sans-serif; }
+  </style>
+</head>
+<body>
+  <div id="root"></div>
+
+  <script type="text/babel">
+    const { useState, useContext, createContext } = React;
+
+    // Translations
+    const translations = {
+      en: {
+        nav: { home: 'Home', about: 'About Us', appointment: 'Make an Appointment', contact: 'Contact Us', faqs: 'FAQs' },
+        home: {
+          title: 'Welcome to the Traffic Department',
+          subtitle: 'Book your driving test appointments online - Save time, avoid queues',
+          bookNow: 'Book an Appointment',
+          services: 'Our Services',
+          service1: 'Book and write learner\'s theory test',
+          service2: 'Book for driver\'s licence test',
+          service3: 'Renew driver\'s licence',
+          service4: 'Renew licence disk',
+        },
+        appointment: {
+          greeting: 'Hello! What appointment would you like to book today?',
+          learnersTest: 'Learner\'s Written Theory Test',
+          driversTest: 'Driver\'s Licence Test',
+          learnersDesc: 'A written theory examination testing your knowledge of road signs, rules, and safe driving practices.',
+          driversDesc: 'A practical driving examination where you demonstrate your ability to operate a vehicle safely.',
+          documentsRequired: 'Documents Required',
+          bookAppointment: 'Book Appointment',
+          success: 'Appointment Booked Successfully!',
+          bookingReference: 'Your booking reference:',
+        },
+      },
+      ss: {
+        nav: { home: 'Lehae', about: 'Ka Rona', appointment: 'Etsa Tlhophiso', contact: 'Ikopanye le Rona', faqs: 'Dipotso' },
+        home: {
+          title: 'Kamohelo ho Lefapha la Sephethephethe',
+          subtitle: 'Beha nako ya diteko tsa hau - Boloka nako, qoba mela e telele',
+          bookNow: 'Beha Tlhophiso',
+          services: 'Ditshebeletso tsa Rona',
+          service1: 'Beha le ho ngola teko ya teori ya moithuti',
+          service2: 'Beha teko ya mangolo a bakanyi',
+          service3: 'Mpjhafatsa mangolo a mokanyi',
+          service4: 'Mpjhafatsa diseke tsa mangolo',
+        },
+        appointment: {
+          greeting: 'Dumela! Ke tlhophiso efe eo o batlang ho e beha kajeno?',
+          learnersTest: 'Teko ya Teori ya Moithuti',
+          driversTest: 'Teko ya Mangolo a Mokanyi',
+          learnersDesc: 'Tlhahlobo ya teori e hlahlobang tsebo ya hau ya matshwao a ditsela le melao.',
+          driversDesc: 'Tlhahlobo ya tshebetso moo o bontshang bokgoni ba ho kganna.',
+          documentsRequired: 'Ditokomane tse Hlokahalang',
+          bookAppointment: 'Beha Tlhophiso',
+          success: 'Tlhophiso e Behilwe ka Katleho!',
+          bookingReference: 'Boitsebiso ba hau:',
+        },
+      },
+    };
+
+    const LanguageContext = createContext();
+
+    function App() {
+      const [language, setLanguage] = useState('en');
+      const [currentPage, setCurrentPage] = useState('home');
+      const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
+
+      const t = (key) => {
+        const keys = key.split('.');
+        let value = translations[language];
+        for (const k of keys) value = value?.[k];
+        return value || key;
+      };
+
+      return (
+        <LanguageContext.Provider value={{ language, setLanguage, t }}>
+          <div className="min-h-screen bg-gray-50">
+            <Navbar currentPage={currentPage} setCurrentPage={setCurrentPage} 
+                    mobileMenuOpen={mobileMenuOpen} setMobileMenuOpen={setMobileMenuOpen} />
+            <main>
+              {currentPage === 'home' && <HomePage setCurrentPage={setCurrentPage} />}
+              {currentPage === 'about' && <AboutPage />}
+              {currentPage === 'appointment' && <AppointmentPage />}
+              {currentPage === 'contact' && <ContactPage />}
+              {currentPage === 'faqs' && <FAQPage />}
+            </main>
+            <Footer />
+          </div>
+        </LanguageContext.Provider>
+      );
+    }
+
+    function Navbar({ currentPage, setCurrentPage, mobileMenuOpen, setMobileMenuOpen }) {
+      const { language, setLanguage, t } = useContext(LanguageContext);
+
+      const navItems = [
+        { key: 'home', label: t('nav.home') },
+        { key: 'about', label: t('nav.about') },
+        { key: 'appointment', label: t('nav.appointment') },
+        { key: 'contact', label: t('nav.contact') },
+        { key: 'faqs', label: t('nav.faqs') },
+      ];
+
+      return (
+        <nav className="bg-white shadow-md sticky top-0 z-50">
+          <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div className="flex justify-between items-center h-16">
+              <div className="flex items-center">
+                <button onClick={() => setMobileMenuOpen(!mobileMenuOpen)} className="mr-4 lg:hidden text-green-800">
+                  {mobileMenuOpen ? '✕' : '☰'}
+                </button>
+                <div className="flex items-center space-x-2">
+                  <div className="w-10 h-10 bg-gradient-to-br from-green-600 to-green-800 rounded-full flex items-center justify-center">
+                    <span className="text-white font-bold">TD</span>
+                  </div>
+                  <span className="text-green-800 font-bold text-xl hidden sm:block">Traffic Department</span>
+                </div>
+              </div>
+
+              <div className="hidden lg:flex space-x-6">
+                {navItems.map(item => (
+                  <button key={item.key} onClick={() => setCurrentPage(item.key)}
+                    className={`px-3 py-2 rounded-md font-medium transition-colors ${
+                      currentPage === item.key ? 'bg-green-600 text-white' : 'text-green-800 hover:bg-green-50'
+                    }`}>
+                    {item.label}
+                  </button>
+                ))}
+              </div>
+
+              <select value={language} onChange={(e) => setLanguage(e.target.value)}
+                className="px-3 py-1 border border-green-600 rounded-md text-green-800 focus:outline-none focus:ring-2 focus:ring-green-500">
+                <option value="en">English</option>
+                <option value="ss">Sesotho</option>
+              </select>
+            </div>
+          </div>
+
+          {mobileMenuOpen && (
+            <div className="lg:hidden border-t border-gray-200 bg-white">
+              {navItems.map(item => (
+                <button key={item.key}
+                  onClick={() => { setCurrentPage(item.key); setMobileMenuOpen(false); }}
+                  className={`block w-full text-left px-4 py-3 font-medium ${
+                    currentPage === item.key ? 'bg-green-600 text-white' : 'text-green-800 hover:bg-green-50'
+                  }`}>
+                  {item.label}
+                </button>
+              ))}
+            </div>
+          )}
+        </nav>
+      );
+    }
+
+    function HomePage({ setCurrentPage }) {
+      const { t } = useContext(LanguageContext);
+
+      return (
+        <div>
+          <section className="bg-gradient-to-r from-green-700 to-green-900 text-white py-20">
+            <div className="max-w-7xl mx-auto px-4 text-center">
+              <h1 className="text-4xl md:text-5xl font-bold mb-4">{t('home.title')}</h1>
+              <p className="text-xl mb-8">{t('home.subtitle')}</p>
+              <button onClick={() => setCurrentPage('appointment')}
+                className="bg-orange-500 hover:bg-orange-600 text-white font-bold py-3 px-8 rounded-lg text-lg transition-colors">
+                {t('home.bookNow')}
+              </button>
+            </div>
+          </section>
+
+          <section className="py-16 bg-white">
+            <div className="max-w-7xl mx-auto px-4">
+              <h2 className="text-3xl font-bold text-green-800 text-center mb-10">{t('home.services')}</h2>
+              <div className="grid md:grid-cols-2 lg:grid-cols-4 gap-6">
+                {['service1', 'service2', 'service3', 'service4'].map((service, idx) => (
+                  <div key={idx} className="bg-green-50 p-6 rounded-lg border-l-4 border-green-600">
+                    <p className="text-gray-800">{t(`home.${service}`)}</p>
+                  </div>
+                ))}
+              </div>
+            </div>
+          </section>
+        </div>
+      );
+    }
+
+    function AboutPage() {
+      return (
+        <div className="py-16 bg-white">
+          <div className="max-w-4xl mx-auto px-4">
+            <h1 className="text-4xl font-bold text-green-800 mb-8 text-center">About Us</h1>
+            <div className="space-y-6 text-gray-700">
+              <p>The Traffic Department is a government entity established to ensure that all road users are legally licensed to drive on South African roads.</p>
+              <p>We are committed to promoting road safety through proper licensing, testing, and education of all drivers.</p>
+              <p>Through our online booking system, we aim to reduce wait times, improve service delivery, and make the process of obtaining a driver's licence more convenient and transparent.</p>
+            </div>
+          </div>
+        </div>
+      );
+    }
+
+    function AppointmentPage() {
+      const { t } = useContext(LanguageContext);
+      const [step, setStep] = useState('select');
+      const [appointmentType, setAppointmentType] = useState('');
+      const [formData, setFormData] = useState({
+        fullName: '', idNumber: '', email: '', phone: '', preferredDate: '', preferredTime: ''
+      });
+      const [bookingRef, setBookingRef] = useState('');
+
+      const handleSubmit = (e) => {
+        e.preventDefault();
+        const ref = `${appointmentType === 'learners' ? 'LRN' : 'DRV'}${Date.now()}`;
+        setBookingRef(ref);
+        setStep('success');
+      };
+
+      if (step === 'success') {
+        return (
+          <div className="min-h-screen flex items-center justify-center bg-gray-50 p-4">
+            <div className="bg-white p-8 rounded-lg shadow-lg max-w-md w-full text-center">
+              <div className="text-green-600 text-6xl mb-4">✓</div>
+              <h2 className="text-2xl font-bold text-green-800 mb-4">{t('appointment.success')}</h2>
+              <p className="text-gray-700 mb-2">{t('appointment.bookingReference')}</p>
+              <p className="text-2xl font-bold text-green-600 mb-6">{bookingRef}</p>
+              <button onClick={() => { setStep('select'); setAppointmentType(''); setBookingRef(''); }}
+                className="bg-green-600 text-white px-6 py-2 rounded-lg hover:bg-green-700">
+                Book Another
+              </button>
+            </div>
+          </div>
+        );
+      }
+
+      if (step === 'select') {
+        return (
+          <div className="py-8 bg-gray-50">
+            <div className="max-w-4xl mx-auto px-4">
+              <h1 className="text-3xl font-bold text-green-800 mb-8 text-center">{t('appointment.greeting')}</h1>
+              <div className="grid md:grid-cols-2 gap-6">
+                {[
+                  { type: 'learners', title: t('appointment.learnersTest'), desc: t('appointment.learnersDesc') },
+                  { type: 'drivers', title: t('appointment.driversTest'), desc: t('appointment.driversDesc') }
+                ].map(option => (
+                  <div key={option.type} onClick={() => { setAppointmentType(option.type); setStep('form'); }}
+                    className="bg-white p-6 rounded-lg shadow-md cursor-pointer hover:shadow-lg transition-shadow border-2 border-transparent hover:border-green-600">
+                    <h3 className="text-xl font-bold text-green-700 mb-3">{option.title}</h3>
+                    <p className="text-gray-700">{option.desc}</p>
+                  </div>
+                ))}
+              </div>
+            </div>
+          </div>
+        );
+      }
+
+      return (
+        <div className="py-8 bg-gray-50">
+          <div className="max-w-2xl mx-auto px-4">
+            <form onSubmit={handleSubmit} className="bg-white p-6 rounded-lg shadow-md space-y-6">
+              <h2 className="text-2xl font-bold text-green-800">Personal Information</h2>
+              {['fullName', 'idNumber', 'email', 'phone'].map(field => (
+                <div key={field}>
+                  <label className="block text-sm font-medium text-gray-700 mb-1 capitalize">
+                    {field.replace(/([A-Z])/g, ' $1')}
+                  </label>
+                  <input type={field === 'email' ? 'email' : 'text'}
+                    value={formData[field]}
+                    onChange={(e) => setFormData(prev => ({ ...prev, [field]: e.target.value }))}
+                    className="w-full border border-gray-300 rounded px-3 py-2"
+                    required />
+                </div>
+              ))}
+
+              <h3 className="text-xl font-bold text-green-700 pt-4">Appointment Details</h3>
+              <div className="grid md:grid-cols-2 gap-4">
+                <div>
+                  <label className="block text-sm font-medium text-gray-700 mb-1">Preferred Date</label>
+                  <input type="date" value={formData.preferredDate}
+                    onChange={(e) => setFormData(prev => ({ ...prev, preferredDate: e.target.value }))}
+                    className="w-full border border-gray-300 rounded px-3 py-2" required />
+                </div>
+                <div>
+                  <label className="block text-sm font-medium text-gray-700 mb-1">Preferred Time</label>
+                  <select value={formData.preferredTime}
+                    onChange={(e) => setFormData(prev => ({ ...prev, preferredTime: e.target.value }))}
+                    className="w-full border border-gray-300 rounded px-3 py-2" required>
+                    <option value="">Select time</option>
+                    {['08:00', '09:00', '10:00', '11:00', '12:00', '13:00', '14:00', '15:00'].map(time => (
+                      <option key={time} value={time}>{time}</option>
+                    ))}
+                  </select>
+                </div>
+              </div>
+
+              <button type="submit"
+                className="w-full bg-green-600 text-white py-3 rounded-lg font-bold hover:bg-green-700 transition-colors">
+                {t('appointment.bookAppointment')}
+              </button>
+            </form>
+          </div>
+        </div>
+      );
+    }
+
+    function ContactPage() {
+      const [formData, setFormData] = useState({ name: '', email: '', phone: '', subject: '', message: '' });
+      const [success, setSuccess] = useState(false);
+
+      const handleSubmit = (e) => {
+        e.preventDefault();
+        setSuccess(true);
+        setTimeout(() => {
+          setSuccess(false);
+          setFormData({ name: '', email: '', phone: '', subject: '', message: '' });
+        }, 3000);
+      };
+
+      return (
+        <div className="py-16 bg-gray-50">
+          <div className="max-w-2xl mx-auto px-4">
+            <h1 className="text-4xl font-bold text-green-800 mb-4 text-center">Contact Us</h1>
+            <p className="text-gray-600 text-center mb-8">Have questions? We're here to help!</p>
+
+            <div className="bg-white p-8 rounded-lg shadow-md">
+              {success ? (
+                <div className="bg-green-50 border border-green-200 text-green-800 p-4 rounded-lg text-center">
+                  Message sent successfully! We will respond within 24-48 hours.
+                </div>
+              ) : (
+                <form onSubmit={handleSubmit} className="space-y-4">
+                  {['name', 'email', 'phone', 'subject'].map(field => (
+                    <div key={field}>
+                      <label className="block text-sm font-medium text-gray-700 mb-1 capitalize">{field}</label>
+                      <input type={field === 'email' ? 'email' : 'text'}
+                        value={formData[field]}
+                        onChange={(e) => setFormData(prev => ({ ...prev, [field]: e.target.value }))}
+                        className="w-full border border-gray-300 rounded px-3 py-2" required />
+                    </div>
+                  ))}
+                  <div>
+                    <label className="block text-sm font-medium text-gray-700 mb-1">Message</label>
+                    <textarea value={formData.message}
+                      onChange={(e) => setFormData(prev => ({ ...prev, message: e.target.value }))}
+                      className="w-full border border-gray-300 rounded px-3 py-2 h-32" required></textarea>
+                  </div>
+                  <button type="submit"
+                    className="w-full bg-green-600 text-white py-3 rounded-lg font-bold hover:bg-green-700 transition-colors">
+                    Send Message
+                  </button>
+                </form>
+              )}
+            </div>
+          </div>
+        </div>
+      );
+    }
+
+    function FAQPage() {
+      const faqs = [
+        { q: 'How do I book an appointment?', a: 'Click on "Make an Appointment", select your test type, fill in your details, and submit.' },
+        { q: 'What documents do I need for a learner\'s test?', a: 'You need a certified copy of your ID, eye test certificate, and proof of residential address.' },
+        { q: 'Can I reschedule my appointment?', a: 'Yes, please contact us with your booking reference number to reschedule.' },
+        { q: 'How long does the booking process take?', a: 'The online booking process takes approximately 10-15 minutes.' },
+      ];
+
+      return (
+        <div className="py-16 bg-white">
+          <div className="max-w-4xl mx-auto px-4">
+            <h1 className="text-4xl font-bold text-green-800 mb-8 text-center">Frequently Asked Questions</h1>
+            <div className="space-y-6">
+              {faqs.map((faq, idx) => (
+                <div key={idx} className="bg-gray-50 p-6 rounded-lg">
+                  <h3 className="text-lg font-bold text-green-700 mb-2">{faq.q}</h3>
+                  <p className="text-gray-700">{faq.a}</p>
+                </div>
+              ))}
+            </div>
+          </div>
+        </div>
+      );
+    }
+
+    function Footer() {
+      return (
+        <footer className="bg-green-900 text-white py-8 mt-16">
+          <div className="max-w-7xl mx-auto px-4 text-center">
+            <p className="mb-2">© 2024 Traffic Department. All rights reserved.</p>
+            <p className="text-green-300 text-sm">Operating Hours: Monday - Friday, 08:00 - 16:00</p>
+          </div>
+        </footer>
+      );
+    }
+
+    ReactDOM.render(<App />, document.getElementById('root'));
+  </script>
+</body>
+</html>
